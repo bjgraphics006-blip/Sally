@@ -1,20 +1,27 @@
-LILY MASSAGE WEBSITE — SETUP NOTES
+LILY MASSAGE - NOWPAYMENTS + PRINTABLE INVOICE 
 
-This folder is a Vercel-ready website package.
+FILES
+- index.html: booking form, Pay Now, print invoice, and SMS fallback.
+- api/create-payment.js: secure Vercel serverless endpoint that creates a NOWPayments invoice.
 
-IMPORTANT:
-- Payment credentials are NOT included. Never paste secret keys into the website files or GitHub.
-- Paystack must be approved/configured for the currency and international cards you intend to accept. The sample integration initializes a USD transaction; Paystack may reject it unless USD is enabled for your account.
-- NOWPayments checkout currently requests BTC. Customers will see cryptocurrency payment instructions on the NOWPayments hosted checkout. The website cannot disguise that checkout as a card payment.
-- This starter package creates checkout sessions but does NOT save bookings to a database or automatically confirm paid appointments. Do not treat a return to payment-success.html as proof of payment. A secure production launch needs a booking database and verified provider webhooks/order matching.
+IMPORTANT SECURITY
+Never put the NOWPayments API key inside index.html or any public file.
 
-VERCEL DEPLOYMENT:
-1. Upload the CONTENTS of this folder to the ROOT of the GitHub repository connected to Vercel. index.html must be at repository root, not inside a nested folder.
-2. In Vercel Project > Settings > Environment Variables, add the needed secrets:
-   PAYSTACK_SECRET_KEY
-   NOWPAYMENTS_API_KEY
-   NOWPAYMENTS_IPN_SECRET
-3. Add secrets only after obtaining them from the provider dashboards. Do not share them in chat or commit them to GitHub.
-4. Redeploy after setting environment variables.
+VERCEL SETUP
+1. Upload/replace the website's root index.html with this index.html.
+2. Add the api folder and its create-payment.js file to the same project root.
+3. In Vercel, open the project -> Settings -> Environment Variables.
+4. Add:
+   Name: NOWPAYMENTS_API_KEY
+   Value: your existing NOWPayments API key
+   Environments: Production, Preview, Development (as needed)
+5. Save, then redeploy the project.
 
-For local preview, static page works, but payment routes require Vercel Functions and valid environment variables.
+PAYMENT FLOW
+- Pay Now calls /api/create-payment. The server creates a USD invoice at NOWPayments and redirects the client to its hosted checkout page.
+- If the API key is missing, NOWPayments is down, or invoice creation fails, the page shows the requested payment-unavailable message and an SMS link containing the invoice details.
+- Print Invoice / Save as PDF remains available.
+- The server calculates the amount from the service price plus the $50 new-client booking fee; it does not trust a price sent by the browser.
+
+NOTE
+This creates a NOWPayments hosted invoice checkout. The currencies/payment methods available to a client are controlled by the NOWPayments merchant account settings. A successful redirect is not proof that payment has completed; confirm payment in NOWPayments before confirming an appointment.
